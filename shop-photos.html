@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>店面资料 - 邮付管家</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#F0FDF4', 500: '#00A86B', 600: '#008856', 700: '#006641' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="common.css">
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #E6F7F0 100%);
+        }
+
+        .upload-box {
+            border: 2px dashed #CBD5E1;
+            transition: all 0.2s ease;
+            min-height: 160px;
+        }
+
+        .upload-box:hover {
+            border-color: #00A86B;
+            background: rgba(0, 168, 107, 0.02);
+        }
+
+        .upload-box.uploaded {
+            border-color: #00A86B;
+            border-style: solid;
+        }
+
+        .page-enter { animation: fadeInUp 0.4s ease; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="page-wrapper min-h-screen pb-24">
+    <div class="max-w-md mx-auto p-4 page-enter" style="padding-top: 24px;">
+        <!-- 店面照片上传区域 -->
+
+        <!-- Upload Sections -->
+        <div class="space-y-4">
+            <!-- 门头照片 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="font-semibold text-slate-900">门头照片 <span class="text-red-500">*</span></h3>
+                        <p class="text-sm text-slate-600 mt-1">需包含完整招牌和门店外观</p>
+                    </div>
+                    <button onclick="showExample('door')" class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary-50 text-primary-500 hover:bg-primary-100 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="upload-box rounded-lg p-6 text-center cursor-pointer" id="door-box" onclick="document.getElementById('door-photo').click()">
+                    <input type="file" id="door-photo" accept="image/*" class="hidden" onchange="handleUpload(this, 'door-box', 'doorPhoto')">
+                    <div id="door-preview">
+                        <svg class="w-16 h-16 mx-auto text-slate-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <p class="text-slate-700 font-medium mb-1">点击上传门头照片</p>
+                        <p class="text-sm text-slate-500">支持JPG、PNG，最大5MB</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 店内环境照 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="font-semibold text-slate-900">店内环境照 <span class="text-red-500">*</span></h3>
+                        <p class="text-sm text-slate-600 mt-1">需体现经营内容和环境</p>
+                    </div>
+                    <button onclick="showExample('inside')" class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary-50 text-primary-500 hover:bg-primary-100 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="upload-box rounded-lg p-6 text-center cursor-pointer" id="inside-box" onclick="document.getElementById('inside-photo').click()">
+                    <input type="file" id="inside-photo" accept="image/*" class="hidden" onchange="handleUpload(this, 'inside-box', 'insidePhoto')">
+                    <div id="inside-preview">
+                        <svg class="w-16 h-16 mx-auto text-slate-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <p class="text-slate-700 font-medium mb-1">点击上传店内照片</p>
+                        <p class="text-sm text-slate-500">支持JPG、PNG，最大5MB</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 收银台照片 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-start justify-between mb-3">
+                    <div>
+                        <h3 class="font-semibold text-slate-900">收银台照片 <span class="text-red-500">*</span></h3>
+                        <p class="text-sm text-slate-600 mt-1">需拍摄收银区域</p>
+                    </div>
+                    <button onclick="showExample('cashier')" class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary-50 text-primary-500 hover:bg-primary-100 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="upload-box rounded-lg p-6 text-center cursor-pointer" id="cashier-box" onclick="document.getElementById('cashier-photo').click()">
+                    <input type="file" id="cashier-photo" accept="image/*" class="hidden" onchange="handleUpload(this, 'cashier-box', 'cashierPhoto')">
+                    <div id="cashier-preview">
+                        <svg class="w-16 h-16 mx-auto text-slate-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <p class="text-slate-700 font-medium mb-1">点击上传收银台照片</p>
+                        <p class="text-sm text-slate-500">支持JPG、PNG，最大5MB</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Actions -->
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 shadow-lg">
+            <div class="max-w-md mx-auto">
+                <button onclick="saveForm()" id="next-btn" class="w-full h-12 btn-gradient text-white rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                    保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedCount = 0;
+
+        function handleUpload(input, boxId, fieldName) {
+            const file = input.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('文件大小不能超过5MB', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const box = document.getElementById(boxId);
+                    box.classList.add('uploaded');
+                    box.innerHTML = `
+                        <div class="relative">
+                            <img src="${e.target.result}" class="w-full h-48 object-cover rounded-lg mb-2">
+                            <button onclick="removeUpload('${boxId}', '${fieldName}')" class="absolute top-2 right-2 w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                            <div class="flex items-center justify-center gap-2 text-green-600">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                                <span class="font-medium">上传成功</span>
+                            </div>
+                        </div>
+                    `;
+
+                    // Save to localStorage
+                    const formData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+                    formData[fieldName] = e.target.result;
+                    localStorage.setItem('merchant_form_data', JSON.stringify(formData));
+
+                    uploadedCount++;
+                    updateNextButton();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeUpload(boxId, fieldName) {
+            showModal({
+                title: '确认',
+                content: '确定删除该照片？',
+                confirmText: '删除',
+                cancelText: '取消',
+                showCancel: true,
+                onConfirm: function() {
+                    location.reload();
+                }
+            });
+        }
+
+        function updateNextButton() {
+            const nextBtn = document.getElementById('next-btn');
+            if (uploadedCount >= 3) {
+                nextBtn.disabled = false;
+            }
+        }
+
+        function showExample(type) {
+            const examples = {
+                door: '门头照片示例:\n• 包含完整招牌\n• 照片清晰\n• 光线充足\n• 无遮挡',
+                inside: '店内照片示例:\n• 体现经营内容\n• 环境整洁\n• 照片清晰\n• 角度合适',
+                cashier: '收银台照片示例:\n• 包含收银区域\n• 设备清晰可见\n• 照片完整\n• 光线充足'
+            };
+            showToast(examples[type], 'info');
+        }
+
+        function saveForm() {
+            showToast('保存成功', 'success');
+
+            // 保存后统一返回模块导航页
+            setTimeout(() => {
+                window.location.href = 'module-nav.html';
+            }, 500);
+        }
+
+        // Load saved uploads
+        const savedData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+        if (savedData.doorPhoto) {
+            handleUpload({files: [{size: 100}]}, 'door-box', 'doorPhoto');
+            document.getElementById('door-box').innerHTML = `<img src="${savedData.doorPhoto}" class="w-full h-48 object-cover rounded-lg">`;
+            uploadedCount++;
+        }
+        if (savedData.insidePhoto) {
+            document.getElementById('inside-box').innerHTML = `<img src="${savedData.insidePhoto}" class="w-full h-48 object-cover rounded-lg">`;
+            uploadedCount++;
+        }
+        if (savedData.cashierPhoto) {
+            document.getElementById('cashier-box').innerHTML = `<img src="${savedData.cashierPhoto}" class="w-full h-48 object-cover rounded-lg">`;
+            uploadedCount++;
+        }
+        updateNextButton();
+    </script>
+    <script src="common.js"></script>
+    <script>
+        // 初始化导航栏 - 必须在 common.js 加载后执行
+        initPage('店面资料', { showBack: true });
+    </script>
+</body>
+</html>

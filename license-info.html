@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>证照信息 - 邮付管家</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#F0FDF4', 500: '#00A86B', 600: '#008856', 700: '#006641' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="common.css">
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #E6F7F0 100%);
+        }
+
+        .input-field {
+            transition: all 0.2s ease;
+            height: 48px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #00A86B;
+            box-shadow: 0 0 0 4px rgba(0, 168, 107, 0.1);
+        }
+
+        .upload-box {
+            border: 2px dashed #CBD5E1;
+            transition: all 0.2s ease;
+        }
+
+        .upload-box:hover {
+            border-color: #00A86B;
+            background: rgba(0, 168, 107, 0.02);
+        }
+
+        .upload-box.uploaded {
+            border-color: #00A86B;
+            border-style: solid;
+        }
+
+        .page-enter { animation: fadeInUp 0.4s ease; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="page-wrapper min-h-screen pb-24">
+    <div class="max-w-md mx-auto p-4 page-enter">
+       
+
+        <form id="license-form" class="space-y-4">
+            <!-- 营业执照 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-semibold text-slate-900 mb-3">营业执照 <span class="text-red-500">*</span></h3>
+                <div class="upload-box rounded-lg p-6 text-center cursor-pointer" id="license-box" onclick="document.getElementById('license-photo').click()">
+                    <input type="file" id="license-photo" accept="image/*" class="hidden" onchange="handleLicenseUpload(this)">
+                    <div id="license-preview">
+                        <svg class="w-12 h-12 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        <p class="text-sm text-slate-700 font-medium">点击上传营业执照</p>
+                        <p class="text-xs text-slate-500 mt-1">自动识别</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 营业执照信息 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-semibold text-slate-900 mb-4 flex items-center">
+                    <span class="w-1 h-5 bg-primary-500 rounded-full mr-2"></span>
+                    营业执照信息
+                </h3>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                           营业执照号 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="creditCode" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="上传营业执照自动识别，可修改" maxlength="18" required>
+
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            营业期限 <span class="text-red-500">*</span>
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="date" id="validFrom" class="input-field flex-1 px-4 border border-slate-300 rounded-lg" required>
+                            <span class="flex items-center text-slate-600">至</span>
+                            <input type="date" id="validTo" class="input-field flex-1 px-4 border border-slate-300 rounded-lg">
+                        </div>
+                        <label class="flex items-center mt-2">
+                            <input type="checkbox" id="longTerm" class="w-4 h-4 text-primary-500 rounded" onchange="toggleLongTerm()">
+                            <span class="ml-2 text-sm text-slate-700">长期有效</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 法人身份证 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-semibold text-slate-900 mb-3">法人身份证 <span class="text-red-500">*</span></h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="upload-box rounded-lg p-4 text-center cursor-pointer" id="legal-idcard-front-box" onclick="document.getElementById('legal-idcard-front').click()">
+                        <input type="file" id="legal-idcard-front" accept="image/*" class="hidden" onchange="handleIdCardUpload(this, 'legal-idcard-front-box', 'legalIdCardFront')">
+                        <div id="legal-idcard-front-preview">
+                            <svg class="w-12 h-12 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <p class="text-sm text-slate-600">点击上传</p>
+                            <p class="text-xs text-slate-500 mt-1">人像面</p>
+                        </div>
+                    </div>
+                    <div class="upload-box rounded-lg p-4 text-center cursor-pointer" id="legal-idcard-back-box" onclick="document.getElementById('legal-idcard-back').click()">
+                        <input type="file" id="legal-idcard-back" accept="image/*" class="hidden" onchange="handleIdCardUpload(this, 'legal-idcard-back-box', 'legalIdCardBack')">
+                        <div id="legal-idcard-back-preview">
+                            <svg class="w-12 h-12 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            <p class="text-sm text-slate-600">点击上传</p>
+                            <p class="text-xs text-slate-500 mt-1">国徽面</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 mt-2 flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 text-primary-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                    </svg>
+                    支持OCR自动识别，照片大小不超过5MB
+                </p>
+            </div>
+
+            <!-- 法人身份证信息 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-semibold text-slate-900 mb-4 flex items-center">
+                    <span class="w-1 h-5 bg-primary-500 rounded-full mr-2"></span>
+                    法人身份证信息
+                </h3>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            法人姓名 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="legalName" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="上传营业执照自动识别，可修改" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            手机号 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="tel" id="legalPhone" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="请输入法人手机号" pattern="[0-9]{11}" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            法人证件类型 <span class="text-red-500">*</span>
+                        </label>
+                        <select id="legalIdType" class="input-field w-full px-4 border border-slate-300 rounded-lg" required onchange="updateIdCardPlaceholder()">
+                            <option value="identity_card">身份证</option>
+                            <option value="hk_mc_pass">港澳居民往来内地通行证</option>
+                            <option value="tw_pass">台湾居民往来内地通行证</option>
+                            <option value="passport">护照</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            证件号码 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="legalIdCardNo" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="上传证件后自动识别，可修改" maxlength="18" required>
+                        <p class="text-xs text-slate-500 mt-1">请确保证件号码准确无误</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            证件有效期 <span class="text-red-500">*</span>
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="date" id="idValidFrom" class="input-field flex-1 px-4 border border-slate-300 rounded-lg" required>
+                            <span class="flex items-center text-slate-600">至</span>
+                            <input type="date" id="idValidTo" class="input-field flex-1 px-4 border border-slate-300 rounded-lg">
+                        </div>
+                        <label class="flex items-center mt-2">
+                            <input type="checkbox" id="idLongTerm" class="w-4 h-4 text-primary-500 rounded" onchange="toggleIdLongTerm()">
+                            <span class="ml-2 text-sm text-slate-700">长期有效</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Bottom Actions -->
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 shadow-lg">
+            <div class="max-w-md mx-auto">
+                <button onclick="saveForm()" class="w-full h-12 btn-gradient text-white rounded-lg font-semibold">
+                    保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load saved data
+        const savedData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+        if (savedData.creditCode) document.getElementById('creditCode').value = savedData.creditCode;
+        if (savedData.legalName) document.getElementById('legalName').value = savedData.legalName;
+        if (savedData.validFrom) document.getElementById('validFrom').value = savedData.validFrom;
+        if (savedData.validTo) document.getElementById('validTo').value = savedData.validTo;
+        if (savedData.legalIdCardNo) document.getElementById('legalIdCardNo').value = savedData.legalIdCardNo;
+        if (savedData.legalPhone) document.getElementById('legalPhone').value = savedData.legalPhone;
+        if (savedData.legalIdType) document.getElementById('legalIdType').value = savedData.legalIdType;
+        if (savedData.idValidFrom) document.getElementById('idValidFrom').value = savedData.idValidFrom;
+        if (savedData.idValidTo) document.getElementById('idValidTo').value = savedData.idValidTo;
+
+        function handleLicenseUpload(input) {
+            const file = input.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('文件大小不能超过5MB', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const box = document.getElementById('license-box');
+                    box.classList.add('uploaded');
+                    box.innerHTML = `
+                        <img src="${e.target.result}" class="w-full h-40 object-cover rounded-lg mb-2">
+                        <p class="text-xs text-green-600 flex items-center justify-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                            已上传
+                        </p>
+                    `;
+
+                    // Simulate OCR
+                    setTimeout(() => {
+                        document.getElementById('creditCode').value = '91420100MA4KU8XX9X';
+                        document.getElementById('legalName').value = '张三';
+                        document.getElementById('validFrom').value = '2020-01-15';
+                        showToast('营业执照识别成功！', 'success');
+                    }, 1000);
+
+                    // Save to localStorage
+                    const formData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+                    formData.licensePhoto = e.target.result;
+                    localStorage.setItem('merchant_form_data', JSON.stringify(formData));
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleIdCardUpload(input, boxId, fieldName) {
+            const file = input.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('文件大小不能超过5MB', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const box = document.getElementById(boxId);
+                    box.classList.add('uploaded');
+                    box.innerHTML = `
+                        <img src="${e.target.result}" class="w-full h-32 object-cover rounded-lg mb-2">
+                        <p class="text-xs text-green-600 flex items-center justify-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                            已上传
+                        </p>
+                    `;
+
+                    // Simulate OCR (only for front)
+                    if (fieldName === 'legalIdCardFront') {
+                        setTimeout(() => {
+                            document.getElementById('legalIdCardNo').value = '420106199001011234';
+                            document.getElementById('idValidFrom').value = '2010-01-15';
+                            document.getElementById('idValidTo').value = '2030-01-15';
+                            showToast('法人身份证识别成功！', 'success');
+                        }, 1000);
+                    }
+
+                    // Save to localStorage
+                    const formData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+                    formData[fieldName] = e.target.result;
+                    localStorage.setItem('merchant_form_data', JSON.stringify(formData));
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updateIdCardPlaceholder() {
+            const idType = document.getElementById('legalIdType').value;
+            const idInput = document.getElementById('legalIdCardNo');
+            const placeholders = {
+                'identity_card': '上传身份证后自动识别，可修改',
+                'hk_mc_pass': '上传港澳通行证后自动识别，可修改',
+                'tw_pass': '上传台湾通行证后自动识别，可修改',
+                'passport': '上传护照后自动识别，可修改'
+            };
+            idInput.placeholder = placeholders[idType] || '上传证件后自动识别，可修改';
+        }
+
+        function toggleLongTerm() {
+            const checkbox = document.getElementById('longTerm');
+            const validToInput = document.getElementById('validTo');
+
+            if (checkbox.checked) {
+                validToInput.value = '';
+                validToInput.disabled = true;
+                validToInput.classList.add('bg-slate-50');
+            } else {
+                validToInput.disabled = false;
+                validToInput.classList.remove('bg-slate-50');
+            }
+        }
+
+        function toggleIdLongTerm() {
+            const checkbox = document.getElementById('idLongTerm');
+            const validToInput = document.getElementById('idValidTo');
+
+            if (checkbox.checked) {
+                validToInput.value = '';
+                validToInput.disabled = true;
+                validToInput.classList.add('bg-slate-50');
+            } else {
+                validToInput.disabled = false;
+                validToInput.classList.remove('bg-slate-50');
+            }
+        }
+
+        function saveForm() {
+            const form = document.getElementById('license-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // Check required uploads
+            const formData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+            if (!formData.licensePhoto) {
+                showToast('请上传营业执照', 'error');
+                return;
+            }
+            if (!formData.legalIdCardFront || !formData.legalIdCardBack) {
+                showToast('请上传法人身份证正反面', 'error');
+                return;
+            }
+
+            formData.creditCode = document.getElementById('creditCode').value;
+            formData.legalName = document.getElementById('legalName').value;
+            formData.legalPhone = document.getElementById('legalPhone').value;
+            formData.legalIdType = document.getElementById('legalIdType').value;
+            formData.legalIdCardNo = document.getElementById('legalIdCardNo').value;
+            formData.validFrom = document.getElementById('validFrom').value;
+            formData.validTo = document.getElementById('longTerm').checked ? '长期' : document.getElementById('validTo').value;
+            formData.idValidFrom = document.getElementById('idValidFrom').value;
+            formData.idValidTo = document.getElementById('idLongTerm').checked ? '长期' : document.getElementById('idValidTo').value;
+            localStorage.setItem('merchant_form_data', JSON.stringify(formData));
+
+            showToast('保存成功', 'success');
+
+            // 保存后统一返回模块导航页
+            setTimeout(() => {
+                window.location.href = 'module-nav.html';
+            }, 500);
+        }
+
+        // 初始化导航栏
+        window.addEventListener('DOMContentLoaded', function() {
+            initPage('证照信息', { showBack: true });
+        });
+    </script>
+    <script src="common.js"></script>
+</body>
+</html>

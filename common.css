@@ -1,0 +1,378 @@
+/* 邮付管家 H5 原型 - 通用样式 */
+
+/* ==================== 页面容器 ==================== */
+.page-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(to bottom, #F0FDF4 0%, #FFFFFF 40%);
+    position: relative;
+}
+
+/* ==================== 手机状态栏 ==================== */
+.status-bar {
+    height: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px;
+    font-size: 12px;
+    color: #1F2937;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 0.5px solid rgba(0, 0, 0, 0.05);
+}
+
+.status-left {
+    display: flex;
+    align-items: center;
+}
+
+.status-time {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.status-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.status-icon {
+    width: 14px;
+    height: 14px;
+    opacity: 0.8;
+}
+
+.status-battery {
+    width: 22px;
+    height: 10px;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    position: relative;
+    opacity: 0.8;
+}
+
+.battery-level {
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    bottom: 1px;
+    width: 70%;
+    background: currentColor;
+    border-radius: 1px;
+}
+
+.battery-tip {
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 4px;
+    background: currentColor;
+    border-radius: 0 1px 1px 0;
+}
+
+/* ==================== 微信小程序导航栏 ==================== */
+.nav-bar {
+    height: 44px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    position: sticky;
+    top: 20px;
+    z-index: 999;
+    border-bottom: 0.5px solid rgba(0, 0, 0, 0.05);
+}
+
+.nav-left,
+.nav-right {
+    width: 80px;
+    display: flex;
+    align-items: center;
+}
+
+.nav-left {
+    justify-content: flex-start;
+}
+
+.nav-right {
+    justify-content: flex-end;
+}
+
+.nav-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.nav-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1F2937;
+    margin: 0;
+}
+
+.nav-back-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.nav-back-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.nav-back-btn:active {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.nav-back-btn svg {
+    width: 20px;
+    height: 20px;
+    color: #1F2937;
+}
+
+.nav-menu-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.nav-menu-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.nav-menu-btn:active {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.nav-dot {
+    width: 4px;
+    height: 4px;
+    background: #1F2937;
+    border-radius: 50%;
+}
+
+/* ==================== Toast 提示 ==================== */
+.custom-toast {
+    position: fixed;
+    top: 84px; /* 状态栏20px + 导航栏44px + 间距20px */
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    z-index: 10000;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    max-width: 80%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.custom-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.toast-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.toast-message {
+    line-height: 1.4;
+}
+
+.toast-success {
+    background: rgba(16, 185, 129, 0.95);
+}
+
+.toast-error {
+    background: rgba(239, 68, 68, 0.95);
+}
+
+.toast-warning {
+    background: rgba(245, 158, 11, 0.95);
+}
+
+.toast-info {
+    background: rgba(59, 130, 246, 0.95);
+}
+
+/* ==================== 模态弹窗 ==================== */
+.custom-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.custom-modal.show {
+    opacity: 1;
+}
+
+.modal-mask {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+}
+
+.modal-dialog {
+    position: relative;
+    background: white;
+    border-radius: 12px;
+    width: 85%;
+    max-width: 320px;
+    overflow: hidden;
+    transform: scale(0.9);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.custom-modal.show .modal-dialog {
+    transform: scale(1);
+}
+
+.modal-header {
+    padding: 20px 20px 12px;
+    text-align: center;
+}
+
+.modal-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: #1F2937;
+    margin: 0;
+}
+
+.modal-body {
+    padding: 0 20px 20px;
+    text-align: center;
+}
+
+.modal-content {
+    font-size: 14px;
+    color: #6B7280;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.modal-footer {
+    display: flex;
+    border-top: 0.5px solid #E5E7EB;
+}
+
+.modal-btn {
+    flex: 1;
+    height: 50px;
+    border: none;
+    background: transparent;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.modal-btn:active {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.modal-cancel {
+    color: #6B7280;
+    border-right: 0.5px solid #E5E7EB;
+}
+
+.modal-confirm {
+    color: #00A86B;
+    font-weight: 600;
+}
+
+/* ==================== 页面内容区域调整 ==================== */
+.page-content {
+    padding-top: 8px; /* 导航栏下方间距 */
+}
+
+/* 修复固定底部按钮位置 */
+body {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ==================== 按钮样式 ==================== */
+.btn-gradient {
+    background: #00A86B; /* 纯邮政绿，不使用渐变 */
+    transition: all 0.2s ease;
+}
+
+.btn-gradient:hover {
+    background: #008856; /* 深一点的绿色 */
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 168, 107, 0.3);
+}
+
+.btn-gradient:active {
+    transform: scale(0.98);
+    background: #006641;
+}
+
+/* ==================== 动画 ==================== */
+@keyframes slideInDown {
+    from {
+        transform: translateX(-50%) translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutUp {
+    from {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(-50%) translateY(-100%);
+        opacity: 0;
+    }
+}

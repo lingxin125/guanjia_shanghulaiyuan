@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>结算信息 - 邮付管家</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#F0FDF4', 500: '#00A86B', 600: '#008856', 700: '#006641' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="common.css">
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #E6F7F0 100%);
+        }
+
+        .input-field {
+            transition: all 0.2s ease;
+            height: 48px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #00A86B;
+            box-shadow: 0 0 0 4px rgba(0, 168, 107, 0.1);
+        }
+
+        .upload-box {
+            border: 2px dashed #CBD5E1;
+            transition: all 0.2s ease;
+        }
+
+        .upload-box:hover {
+            border-color: #00A86B;
+            background: rgba(0, 168, 107, 0.02);
+        }
+
+        .upload-box.uploaded {
+            border-color: #00A86B;
+            border-style: solid;
+        }
+
+        .page-enter { animation: fadeInUp 0.4s ease; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="page-wrapper min-h-screen pb-24">
+    <div class="max-w-md mx-auto p-4 page-enter">
+        
+
+        <form id="settlement-form" class="space-y-4">
+            <!-- 结算类型显示 (有照商户显示) -->
+            <div id="settlement-type-section" class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-slate-600 mb-1">结算账户类型</p>
+                        <p class="text-lg font-semibold text-slate-900" id="settlement-type-display">对公账户</p>
+                    </div>
+                    <div class="w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 结算人信息 (无照商户显示) -->
+            <div id="settler-info-section" class="hidden">
+                <!-- 结算人身份证照片 -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                    <h3 class="font-semibold text-slate-900 mb-3">结算人身份证 <span class="text-red-500">*</span></h3>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="upload-box rounded-lg p-4 text-center cursor-pointer" id="settler-idcard-front-box" onclick="document.getElementById('settler-idcard-front').click()">
+                                <input type="file" id="settler-idcard-front" accept="image/*" class="hidden" onchange="handleSettlerIdCardUpload(this, 'settler-idcard-front-box', 'settlerIdCardFront')">
+                                <svg class="w-12 h-12 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <p class="text-sm text-slate-600">人像面</p>
+                            </div>
+                            <div class="upload-box rounded-lg p-4 text-center cursor-pointer" id="settler-idcard-back-box" onclick="document.getElementById('settler-idcard-back').click()">
+                                <input type="file" id="settler-idcard-back" accept="image/*" class="hidden" onchange="handleSettlerIdCardUpload(this, 'settler-idcard-back-box', 'settlerIdCardBack')">
+                                <svg class="w-12 h-12 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                                <p class="text-sm text-slate-600">国徽面</p>
+                            </div>
+                        </div>
+                        <div class="upload-box rounded-lg p-4 text-center cursor-pointer" id="settler-handheld-box" onclick="document.getElementById('settler-handheld').click()">
+                            <input type="file" id="settler-handheld" accept="image/*" class="hidden" onchange="handleSettlerIdCardUpload(this, 'settler-handheld-box', 'settlerHandheldIdCard')">
+                            <svg class="w-12 h-12 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                            <p class="text-sm text-slate-600">手持身份证照片</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">支持OCR自动识别，照片大小不超过5MB</p>
+                </div>
+
+                <!-- 结算人信息 -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                    <h3 class="font-semibold text-slate-900 mb-4 flex items-center">
+                        <span class="w-1 h-5 bg-primary-500 rounded-full mr-2"></span>
+                        结算人信息
+                    </h3>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">
+                                结算人姓名 <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="settlerName" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="上传身份证后自动识别，可修改">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">
+                                结算人手机号 <span class="text-red-500">*</span>
+                            </label>
+                            <input type="tel" id="settlerPhone" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="请输入手机号" pattern="[0-9]{11}">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">
+                                结算证件类型 <span class="text-red-500">*</span>
+                            </label>
+                            <select id="settlerIdType" class="input-field w-full px-4 border border-slate-300 rounded-lg">
+                                <option value="identity_card">身份证</option>
+                                <option value="hk_mc_pass">港澳居民往来内地通行证</option>
+                                <option value="tw_pass">台湾居民往来内地通行证</option>
+                                <option value="passport">护照</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">
+                                结算人证件号 <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" id="settlerIdCardNo" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="上传证件后自动识别，可修改" maxlength="18">
+                            <p class="text-xs text-slate-500 mt-1">请确保证件号码准确无误</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 mb-2">
+                                证件有效期 <span class="text-red-500">*</span>
+                            </label>
+                            <div class="flex gap-2">
+                                <input type="date" id="settlerIdValidFrom" class="input-field flex-1 px-4 border border-slate-300 rounded-lg">
+                                <span class="flex items-center text-slate-600">至</span>
+                                <input type="date" id="settlerIdValidTo" class="input-field flex-1 px-4 border border-slate-300 rounded-lg">
+                            </div>
+                            <label class="flex items-center mt-2">
+                                <input type="checkbox" id="settlerIdLongTerm" class="w-4 h-4 text-primary-500 rounded" onchange="toggleSettlerIdLongTerm()">
+                                <span class="ml-2 text-sm text-slate-700">长期有效</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 银行卡照片 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-semibold text-slate-900 mb-3">结算银行卡 <span class="text-red-500">*</span></h3>
+                <div class="upload-box rounded-lg p-6 text-center cursor-pointer" id="bankcard-box" onclick="document.getElementById('bankcard-photo').click()">
+                    <input type="file" id="bankcard-photo" accept="image/*" class="hidden" onchange="handleBankCardUpload(this)">
+                    <div id="bankcard-preview">
+                        <svg class="w-12 h-12 mx-auto text-slate-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        </svg>
+                        <p class="text-sm text-slate-700 font-medium">点击上传银行卡</p>
+                        <p class="text-xs text-slate-500 mt-1">支持OCR识别</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 银行卡信息 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <h3 class="font-semibold text-slate-900 mb-4 flex items-center">
+                    <span class="w-1 h-5 bg-primary-500 rounded-full mr-2"></span>
+                    银行卡信息
+                </h3>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            银行名称
+                        </label>
+                        <input type="text" id="bankName" class="input-field w-full px-4 border border-slate-300 rounded-lg bg-slate-50" value="中国邮政储蓄银行" readonly>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            开户支行
+                        </label>
+                        <input type="text" id="bankBranch" class="input-field w-full px-4 border border-slate-300 rounded-lg bg-slate-50" value="中国邮政储蓄银行总行" readonly>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            支行联号
+                        </label>
+                        <input type="text" id="branchNumber" class="input-field w-full px-4 border border-slate-300 rounded-lg bg-slate-50" value="403100000004" readonly>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            银行卡号 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="bankAccount" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="上传银行卡后自动识别，可修改" required>
+                        <p class="text-xs text-slate-500 mt-1">请确保卡号准确无误</p>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Bottom Actions -->
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 shadow-lg">
+            <div class="max-w-md mx-auto">
+                <button onclick="saveForm()" class="w-full h-12 btn-gradient text-white rounded-lg font-semibold">
+                    保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load settlement type
+        const settlementType = localStorage.getItem('settlement_type') || 'public';
+        const merchantType = localStorage.getItem('merchant_type');
+
+        const typeNames = {
+            'public': '对公账户',
+            'private': '对私账户（法人）',
+            'nonlegal': '对非法人结算'
+        };
+
+        // 根据商户类型显示/隐藏相应区域
+        if (merchantType === 'unlicensed') {
+            // 无照商户：隐藏结算类型，显示结算人信息
+            document.getElementById('settlement-type-section').style.display = 'none';
+            document.getElementById('settler-info-section').classList.remove('hidden');
+        } else {
+            // 有照商户：显示结算类型，隐藏结算人信息
+            document.getElementById('settlement-type-display').textContent = typeNames[settlementType];
+            document.getElementById('settlement-type-section').style.display = 'block';
+            document.getElementById('settler-info-section').classList.add('hidden');
+        }
+
+        // Load saved data
+        const savedData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+        if (savedData.bankAccount) document.getElementById('bankAccount').value = savedData.bankAccount;
+
+        // Load settler data for unlicensed merchants
+        if (merchantType === 'unlicensed') {
+            if (savedData.settlerName) document.getElementById('settlerName').value = savedData.settlerName;
+            if (savedData.settlerPhone) document.getElementById('settlerPhone').value = savedData.settlerPhone;
+            if (savedData.settlerIdType) document.getElementById('settlerIdType').value = savedData.settlerIdType;
+            if (savedData.settlerIdCardNo) document.getElementById('settlerIdCardNo').value = savedData.settlerIdCardNo;
+            if (savedData.settlerIdValidFrom) document.getElementById('settlerIdValidFrom').value = savedData.settlerIdValidFrom;
+            if (savedData.settlerIdValidTo) document.getElementById('settlerIdValidTo').value = savedData.settlerIdValidTo;
+        }
+
+        function handleBankCardUpload(input) {
+            const file = input.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('文件大小不能超过5MB', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const box = document.getElementById('bankcard-box');
+                    box.classList.add('uploaded');
+                    box.innerHTML = `
+                        <img src="${e.target.result}" class="w-full h-32 object-cover rounded-lg mb-2">
+                        <p class="text-xs text-green-600 flex items-center justify-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                            已上传
+                        </p>
+                    `;
+
+                    // Simulate OCR - only extract bank card number
+                    setTimeout(() => {
+                        document.getElementById('bankAccount').value = '6217000180041234567';
+                        showToast('银行卡识别成功！', 'success');
+                    }, 1000);
+
+                    // Save to localStorage
+                    const formData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+                    formData.bankCardPhoto = e.target.result;
+                    localStorage.setItem('merchant_form_data', JSON.stringify(formData));
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleSettlerIdCardUpload(input, boxId, fieldName) {
+            const file = input.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('文件大小不能超过5MB', 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const box = document.getElementById(boxId);
+                    box.classList.add('uploaded');
+                    box.innerHTML = `
+                        <img src="${e.target.result}" class="w-full h-32 object-cover rounded-lg mb-2">
+                        <p class="text-xs text-green-600 flex items-center justify-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                            已上传
+                        </p>
+                    `;
+
+                    // Simulate OCR for front side only
+                    if (fieldName === 'settlerIdCardFront') {
+                        setTimeout(() => {
+                            document.getElementById('settlerName').value = '李四';
+                            document.getElementById('settlerIdCardNo').value = '420106199201011234';
+                            document.getElementById('settlerIdValidFrom').value = '2012-01-15';
+                            document.getElementById('settlerIdValidTo').value = '2032-01-15';
+                            showToast('结算人身份证识别成功！', 'success');
+                        }, 1000);
+                    }
+
+                    // Save to localStorage
+                    const formData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+                    formData[fieldName] = e.target.result;
+                    localStorage.setItem('merchant_form_data', JSON.stringify(formData));
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function toggleSettlerIdLongTerm() {
+            const checkbox = document.getElementById('settlerIdLongTerm');
+            const validToInput = document.getElementById('settlerIdValidTo');
+
+            if (checkbox.checked) {
+                validToInput.value = '';
+                validToInput.disabled = true;
+                validToInput.classList.add('bg-slate-50');
+            } else {
+                validToInput.disabled = false;
+                validToInput.classList.remove('bg-slate-50');
+            }
+        }
+
+        function saveForm() {
+            const form = document.getElementById('settlement-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const formData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+
+            // 保存银行卡信息
+            formData.bankAccount = document.getElementById('bankAccount').value;
+            formData.bankName = '中国邮政储蓄银行';
+            formData.bankBranch = '中国邮政储蓄银行总行';
+            formData.branchNumber = '403100000004';
+
+            // 如果是无照商户，验证并保存结算人信息
+            if (merchantType === 'unlicensed') {
+                // 检查必要的上传
+                if (!formData.settlerIdCardFront || !formData.settlerIdCardBack || !formData.settlerHandheldIdCard) {
+                    showToast('请上传结算人身份证正反面及手持身份证照片', 'error');
+                    return;
+                }
+
+                // 保存结算人信息
+                formData.settlerName = document.getElementById('settlerName').value;
+                formData.settlerPhone = document.getElementById('settlerPhone').value;
+                formData.settlerIdType = document.getElementById('settlerIdType').value;
+                formData.settlerIdCardNo = document.getElementById('settlerIdCardNo').value;
+                formData.settlerIdValidFrom = document.getElementById('settlerIdValidFrom').value;
+                formData.settlerIdValidTo = document.getElementById('settlerIdLongTerm').checked ? '长期' : document.getElementById('settlerIdValidTo').value;
+            }
+
+            localStorage.setItem('merchant_form_data', JSON.stringify(formData));
+
+            showToast('保存成功', 'success');
+
+            // 保存后统一返回模块导航页
+            setTimeout(() => {
+                window.location.href = 'module-nav.html';
+            }, 500);
+        }
+
+        // 初始化导航栏
+        window.addEventListener('DOMContentLoaded', function() {
+            initPage('结算信息', { showBack: true });
+        });
+    </script>
+    <script src="common.js"></script>
+</body>
+</html>

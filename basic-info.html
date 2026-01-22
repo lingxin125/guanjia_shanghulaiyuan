@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>基础信息 - 邮付管家</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#F0FDF4', 500: '#00A86B', 600: '#008856', 700: '#006641' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="common.css">
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #E6F7F0 100%);
+        }
+
+        .input-field {
+            transition: all 0.2s ease;
+            height: 48px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #00A86B;
+            box-shadow: 0 0 0 4px rgba(0, 168, 107, 0.1);
+        }
+
+        .input-field.error {
+            border-color: #EF4444;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+        }
+
+        .upload-box {
+            border: 2px dashed #CBD5E1;
+            transition: all 0.2s ease;
+        }
+
+        .upload-box:hover {
+            border-color: #00A86B;
+            background: rgba(0, 168, 107, 0.02);
+        }
+
+        .upload-box.uploaded {
+            border-color: #00A86B;
+            border-style: solid;
+        }
+
+        .page-enter { animation: fadeInUp 0.4s ease; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="page-wrapper min-h-screen pb-24">
+    <div class="max-w-md mx-auto p-4 page-enter">
+        
+
+        <form id="basic-form" class="space-y-6">
+            <!-- 商户信息 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                    <span class="w-1 h-5 bg-primary-500 rounded-full mr-2"></span>
+                    商户信息
+                </h2>
+
+                <div class="space-y-4">
+                     <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            商户名称 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="#" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="请输入商户简称" maxlength="15" required>
+                        <p class="text-xs text-slate-500 mt-1">与营业执照或门头名称一致</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            商户简称 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="merchantName" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="请输入商户简称" maxlength="15" required>
+                        <p class="text-xs text-slate-500 mt-1">支付时显示的店铺简称，不能少于4个字</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            经营范围 <span class="text-red-500">*</span>
+                        </label>
+                        <select id="industry" class="input-field w-full px-4 border border-slate-300 rounded-lg" required>
+                            <option value="">请选择行业</option>
+                            <option value="餐饮">餐饮服务</option>
+                            <option value="零售">零售商户</option>
+                            <option value="便民">便民服务</option>
+                            <option value="美容">美容美发</option>
+                            <option value="教育">教育培训</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            城市信息 <span class="text-red-500">*</span>
+                        </label>
+                        <div class="flex gap-2 mb-2">
+                            <select id="province" class="input-field flex-1 px-4 border border-slate-300 rounded-lg" required>
+                                <option value="">请选择省</option>
+                                <option value="北京市">北京市</option>
+                                <option value="上海市">上海市</option>
+                                <option value="湖北省">湖北省</option>
+                                <option value="广东省">广东省</option>
+                                <option value="浙江省">浙江省</option>
+                            </select>
+                            <select id="city" class="input-field flex-1 px-4 border border-slate-300 rounded-lg" required>
+                                <option value="">请选择市</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            详细地址 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="detailAddress" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="请输入详细地址" maxlength="15" required>
+                        <p class="text-xs text-slate-500 mt-1">填写详细地址，具体到门牌号</p>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- 负责人信息 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                    <span class="w-1 h-5 bg-primary-500 rounded-full mr-2"></span>
+                    负责人信息
+                </h2>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            负责人姓名 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="contactName" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="请输入负责人姓名" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            手机号 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="tel" id="contactPhone" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="请输入手机号" pattern="[0-9]{11}" required>
+                        <p id="phone-error" class="text-xs text-red-500 mt-1 hidden">请输入正确的手机号</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2">
+                            身份证号 <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="idCardNo" class="input-field w-full px-4 border border-slate-300 rounded-lg" placeholder="请输入18位身份证号" maxlength="18" required>
+                        <p class="text-xs text-slate-500 mt-1">请确保身份证号准确无误</p>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Bottom Actions -->
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 shadow-lg">
+            <div class="max-w-md mx-auto">
+                <button onclick="saveForm()" class="w-full h-12 btn-gradient text-white rounded-lg font-semibold">
+                    保存
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load saved data
+        const savedData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+        if (savedData.merchantName) document.getElementById('merchantName').value = savedData.merchantName;
+        if (savedData.province) document.getElementById('province').value = savedData.province;
+        if (savedData.detailAddress) document.getElementById('detailAddress').value = savedData.detailAddress;
+        if (savedData.industry) document.getElementById('industry').value = savedData.industry;
+        if (savedData.contactName) document.getElementById('contactName').value = savedData.contactName;
+        if (savedData.contactPhone) document.getElementById('contactPhone').value = savedData.contactPhone;
+        if (savedData.idCardNo) document.getElementById('idCardNo').value = savedData.idCardNo;
+
+        // Province-City mapping
+        const cities = {
+            '北京市': ['东城区', '西城区', '朝阳区', '海淀区'],
+            '上海市': ['黄浦区', '徐汇区', '静安区', '浦东新区'],
+            '湖北省': ['武汉市', '黄石市', '十堰市', '宜昌市'],
+            '广东省': ['广州市', '深圳市', '珠海市', '东莞市'],
+            '浙江省': ['杭州市', '宁波市', '温州市', '绍兴市']
+        };
+
+        document.getElementById('province').addEventListener('change', function() {
+            const citySelect = document.getElementById('city');
+            citySelect.innerHTML = '<option value="">请选择市</option>';
+
+            if (this.value && cities[this.value]) {
+                cities[this.value].forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+            }
+        });
+
+        // Phone validation
+        document.getElementById('contactPhone').addEventListener('blur', function() {
+            const phoneRegex = /^1[3-9]\d{9}$/;
+            const errorElem = document.getElementById('phone-error');
+
+            if (this.value && !phoneRegex.test(this.value)) {
+                this.classList.add('error');
+                errorElem.classList.remove('hidden');
+            } else {
+                this.classList.remove('error');
+                errorElem.classList.add('hidden');
+            }
+        });
+
+        // ID card validation
+        function validateIdCard(idCard) {
+            // 基本格式验证：18位数字或17位数字+X
+            const pattern = /(^\d{15}$)|(^\d{17}([0-9]|X|x)$)/;
+            if (!pattern.test(idCard)) {
+                return false;
+            }
+
+            // 只验证基本格式，实际生产环境应该验证校验位
+            return true;
+        }
+
+        // Add ID card input validation
+        document.getElementById('idCardNo').addEventListener('blur', function() {
+            const idCard = this.value.trim();
+            if (idCard && !validateIdCard(idCard)) {
+                this.classList.add('error');
+                showToast('请输入正确的身份证号格式', 'error');
+            } else {
+                this.classList.remove('error');
+            }
+        });
+
+        function saveForm() {
+            const form = document.getElementById('basic-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            // Validate ID card number format
+            const idCardNo = document.getElementById('idCardNo').value;
+            if (!validateIdCard(idCardNo)) {
+                showToast('请输入正确的18位身份证号', 'error');
+                return;
+            }
+
+            const formData = {
+                merchantName: document.getElementById('merchantName').value,
+                province: document.getElementById('province').value,
+                city: document.getElementById('city').value,
+                detailAddress: document.getElementById('detailAddress').value,
+                industry: document.getElementById('industry').value,
+                contactName: document.getElementById('contactName').value,
+                contactPhone: document.getElementById('contactPhone').value,
+                idCardNo: document.getElementById('idCardNo').value
+            };
+
+            const existing = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+            localStorage.setItem('merchant_form_data', JSON.stringify({...existing, ...formData}));
+
+            showToast('保存成功', 'success');
+
+            // 保存后统一返回模块导航页
+            setTimeout(() => {
+                window.location.href = 'module-nav.html';
+            }, 500);
+        }
+
+        function goBack() {
+            window.history.back();
+        }
+
+        // 初始化导航栏
+        window.addEventListener('DOMContentLoaded', function() {
+            initPage('经营信息', { showBack: true });
+        });
+    </script>
+    <script src="common.js"></script>
+</body>
+</html>

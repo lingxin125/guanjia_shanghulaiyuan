@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>邮付管家 - 商户进件</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="common.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#F0FDF4', 500: '#00A86B', 600: '#008856', 700: '#006641' }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 168, 107, 0.1);
+        }
+
+        .tag {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .tag.selected {
+            background: #00A86B; /* 纯邮政绿 */
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 168, 107, 0.3);
+        }
+
+        .page-enter {
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="page-wrapper min-h-screen">
+    <div class="max-w-md mx-auto min-h-screen p-4 py-6 page-enter">
+        <!-- Policy Card -->
+        <div class="card p-6 mb-4">
+            <!-- Icon -->
+            <div class="flex justify-center mb-4">
+                <div class="w-14 h-14 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center shadow-lg">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Title -->
+            <h2 class="text-xl font-bold text-slate-900 text-center mb-4">开户政策</h2>
+
+            <!-- Policy Name -->
+            <div class="bg-slate-50 rounded-lg p-4 mb-4">
+                <div class="flex items-center mb-2">
+                    <svg class="w-5 h-5 text-primary-600 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <p class="text-base font-bold text-slate-900">非星级商户进件</p>
+                </div>
+                <p class="text-sm text-slate-600 pl-7">标准开户流程，无需补贴</p>
+            </div>
+
+            <!-- Rates -->
+            <div class="space-y-3">
+                <div class="bg-slate-50 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-primary-500 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M8.5 2A5.5 5.5 0 003 7.5v9A5.5 5.5 0 008.5 22h7a5.5 5.5 0 005.5-5.5v-9A5.5 5.5 0 0015.5 2h-7zm0 2h7A3.5 3.5 0 0119 7.5v9a3.5 3.5 0 01-3.5 3.5h-7A3.5 3.5 0 015 16.5v-9A3.5 3.5 0 018.5 4zm3.5 4a4 4 0 00-4 4 4 4 0 004 4 4 4 0 004-4 4 4 0 00-4-4z"/>
+                            </svg>
+                            <span class="text-sm font-medium text-slate-700">微信支付费率</span>
+                        </div>
+                        <span class="text-lg font-bold text-primary-600">2.8‰</span>
+                    </div>
+                    <p class="text-xs text-slate-500 pl-7">每笔交易按交易金额的 0.28% 收取手续费</p>
+                </div>
+
+                <div class="bg-slate-50 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-primary-500 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/>
+                            </svg>
+                            <span class="text-sm font-medium text-slate-700">支付宝费率</span>
+                        </div>
+                        <span class="text-lg font-bold text-primary-600">2.8‰</span>
+                    </div>
+                    <p class="text-xs text-slate-500 pl-7">每笔交易按交易金额的 0.28% 收取手续费</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tags Card -->
+        <div class="card p-6 mb-6">
+            <!-- Icon -->
+            <div class="flex justify-center mb-4">
+                <div class="w-14 h-14 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center shadow-lg">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Title -->
+            <h3 class="text-xl font-bold text-slate-900 text-center mb-2">商户标签</h3>
+            <!-- <p class="text-sm text-slate-500 text-center mb-4">可多选，用于辅助风控定级</p> -->
+
+            <div class="flex flex-wrap gap-2 " id="tags-container">
+                <div class="tag px-4 py-2 bg-slate-100 text-slate-700 rounded-full text-sm font-medium" data-tag="餐饮">餐饮</div>
+                <div class="tag px-4 py-2 bg-slate-100 text-slate-700 rounded-full text-sm font-medium" data-tag="零售">零售</div>
+                <div class="tag px-4 py-2 bg-slate-100 text-slate-700 rounded-full text-sm font-medium" data-tag="便民服务">便民服务</div>
+                <div class="tag px-4 py-2 bg-slate-100 text-slate-700 rounded-full text-sm font-medium" data-tag="美容">美容</div>
+                <div class="tag px-4 py-2 bg-slate-100 text-slate-700 rounded-full text-sm font-medium" data-tag="教育">教育</div>
+                <div class="tag px-4 py-2 bg-slate-100 text-slate-700 rounded-full text-sm font-medium" data-tag="其他">其他</div>
+            </div>
+        </div>
+
+        <!-- Next Button -->
+        <button onclick="goToTypeSelect()" class="btn-gradient w-full h-12 rounded-lg text-white font-semibold shadow-lg">
+            下一步
+        </button>
+    </div>
+
+    <script>
+        // Tag selection
+        const tags = document.querySelectorAll('.tag');
+        const selectedTags = new Set();
+
+        tags.forEach(tag => {
+            tag.addEventListener('click', () => {
+                const tagValue = tag.dataset.tag;
+                if (selectedTags.has(tagValue)) {
+                    selectedTags.delete(tagValue);
+                    tag.classList.remove('selected');
+                } else {
+                    selectedTags.add(tagValue);
+                    tag.classList.add('selected');
+                }
+
+                // Save to localStorage
+                localStorage.setItem('merchant_tags', JSON.stringify([...selectedTags]));
+            });
+        });
+
+        // Load saved tags
+        const savedTags = JSON.parse(localStorage.getItem('merchant_tags') || '[]');
+        savedTags.forEach(tagValue => {
+            const tag = Array.from(tags).find(t => t.dataset.tag === tagValue);
+            if (tag) {
+                tag.classList.add('selected');
+                selectedTags.add(tagValue);
+            }
+        });
+
+        // Parse URL params
+        const urlParams = new URLSearchParams(window.location.search);
+        const source = urlParams.get('source') || 'institution';
+        const policyId = urlParams.get('policy_id') || 'P001';
+
+        // Save to localStorage
+        localStorage.setItem('merchant_source', source);
+        localStorage.setItem('merchant_policy_id', policyId);
+
+        function goToTypeSelect() {
+            window.location.href = `type-select.html?source=${source}`;
+        }
+
+        // Service agreement modal
+        function showServiceAgreementModal() {
+            const modalHTML = `
+                <div id="agreement-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0, 0, 0, 0.5); animation: fadeIn 0.3s ease;">
+                    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full" style="animation: slideUp 0.3s ease;">
+                        <!-- Header -->
+                        <div class="bg-gradient-to-r from-primary-500 to-primary-600 text-white px-6 py-5 rounded-t-2xl">
+                            <div class="flex items-center">
+                                <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                                <h2 class="text-lg font-bold">商户入驻服务协议</h2>
+                            </div>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="px-6 py-6">
+                            <div class="bg-slate-50 rounded-xl p-4 mb-5 max-h-64 overflow-y-auto" style="line-height: 1.8;">
+                                <p class="text-sm text-slate-700 mb-3">
+                                    您提交的表单信息中含有<span class="font-semibold text-primary-600">个人身份信息、营业执照信息、银行卡号等敏感信息</span>，本平台将严格遵守《中华人民共和国个人信息保护法》等相关法律法规。
+                                </p>
+                                <div class="space-y-2 text-sm text-slate-700">
+                                    <div class="flex items-start">
+                                        <svg class="w-5 h-5 text-primary-500 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                        </svg>
+                                        <span>您的信息<span class="font-semibold">仅用于商户入驻审核、身份核实及签约</span>等必要流程</span>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <svg class="w-5 h-5 text-primary-500 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                        </svg>
+                                        <span>平台<span class="font-semibold">不会将您的信息用于其他任何场景</span>或对外泄露</span>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <svg class="w-5 h-5 text-primary-500 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                        </svg>
+                                        <span>我们采用<span class="font-semibold">银行级加密技术</span>保障您的信息安全</span>
+                                    </div>
+                                    <div class="flex items-start">
+                                        <svg class="w-5 h-5 text-primary-500 mr-2 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                        </svg>
+                                        <span>您有权随时<span class="font-semibold">查询、更正或删除</span>您的个人信息</span>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-4 pt-3 border-t border-slate-200">
+                                    如有疑问，请联系客服：400-800-1234
+                                </p>
+                            </div>
+
+                            <!-- Checkbox -->
+                            <label class="flex items-start cursor-pointer group" id="agreement-checkbox-label">
+                                <input type="checkbox" id="agreement-checkbox" class="w-5 h-5 text-primary-500 border-slate-300 rounded focus:ring-primary-500 focus:ring-2 mt-0.5">
+                                <span class="ml-3 text-sm text-slate-700 group-hover:text-slate-900">我已阅读并同意以上服务协议及个人信息保护声明</span>
+                            </label>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="px-6 pb-6 flex gap-3">
+                            <button onclick="closeAgreementModal(true)" class="flex-1 h-11 bg-slate-100 text-slate-700 rounded-lg font-medium hover:bg-slate-200 transition-colors">
+                                取消
+                            </button>
+                            <button id="agree-btn" disabled class="flex-1 h-11 bg-primary-500 text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary-600 transition-all" onclick="acceptAgreement()">
+                                我已阅读
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <style>
+                    @keyframes fadeIn {
+                        from { opacity: 0; }
+                        to { opacity: 1; }
+                    }
+                    @keyframes slideUp {
+                        from { transform: translateY(50px); opacity: 0; }
+                        to { transform: translateY(0); opacity: 1; }
+                    }
+                </style>
+            `;
+
+            // Insert modal into body
+            const modalContainer = document.createElement('div');
+            modalContainer.innerHTML = modalHTML;
+            document.body.appendChild(modalContainer);
+
+            // Enable button when checkbox is checked
+            const checkbox = document.getElementById('agreement-checkbox');
+            const agreeBtn = document.getElementById('agree-btn');
+
+            checkbox.addEventListener('change', function() {
+                agreeBtn.disabled = !this.checked;
+            });
+        }
+
+        function closeAgreementModal(goBack = false) {
+            const modal = document.getElementById('agreement-modal');
+            if (modal) {
+                modal.style.animation = 'fadeIn 0.2s ease reverse';
+                setTimeout(() => {
+                    modal.remove();
+                    if (goBack) {
+                        // Return to index page if user cancels
+                        window.location.href = 'index.html';
+                    }
+                }, 200);
+            }
+        }
+
+        function acceptAgreement() {
+            // Save agreement acceptance
+            localStorage.setItem('service_agreement_accepted', 'true');
+
+            // Close modal
+            closeAgreementModal(false);
+        }
+
+        // Show agreement modal on first visit
+        if (!localStorage.getItem('service_agreement_accepted')) {
+            setTimeout(() => {
+                showServiceAgreementModal();
+            }, 500);
+        }
+
+        // 初始化导航栏
+        window.addEventListener('DOMContentLoaded', function() {
+            initPage('开户政策确认', { showBack: true });
+        });
+    </script>
+    <script src="common.js"></script>
+</body>
+</html>

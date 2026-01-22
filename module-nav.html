@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>商户进件 - 邮付管家</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="common.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#F0FDF4',
+                            100: '#DCFCE7',
+                            200: '#7FDBBB',
+                            300: '#5DD0A8',
+                            400: '#33C396',
+                            500: '#00A86B',
+                            600: '#008856',
+                            700: '#006641'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #E6F7F0 100%);
+        }
+
+        .module-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 168, 107, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .module-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 168, 107, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .module-card:active {
+            transform: scale(0.98);
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .page-enter { animation: fadeInUp 0.4s ease; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="page-wrapper min-h-screen pb-24">
+    <div class="max-w-md mx-auto p-4 page-enter">
+        <!-- Header -->
+
+        <!-- Progress Overview -->
+        <div class="relative bg-gradient-to-br from-primary-50 via-white to-primary-50/30 rounded-2xl p-6 mb-6 shadow-sm border border-primary-100 overflow-hidden">
+            <!-- Decorative Elements -->
+            <div class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary-100/40 to-transparent rounded-full -mr-16 -mt-16"></div>
+            <div class="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-primary-100/30 to-transparent rounded-full -ml-12 -mb-12"></div>
+
+            <div class="relative flex items-center justify-between">
+                <!-- Left: Progress Info -->
+                <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-1 h-6 bg-gradient-to-b from-primary-500 to-primary-600 rounded-full"></div>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">填写进度</h2>
+                            <!-- <p class="text-xs text-primary-600 font-medium">Progress</p> -->
+                        </div>
+                    </div>
+
+                    <div class="flex items-baseline gap-2 mb-4">
+                        <span id="completed-count" class="text-4xl font-bold bg-gradient-to-br from-primary-600 to-primary-500 bg-clip-text text-transparent">0</span>
+                        <span class="text-2xl text-slate-400 font-light">/</span>
+                        <span id="total-count" class="text-2xl text-slate-500 font-semibold">6</span>
+                        <!-- <span class="ml-2 px-2.5 py-1 bg-primary-100 text-primary-700 text-xs font-semibold rounded-full" id="progress-percent">0%</span> -->
+                    </div>
+
+                    <div class="flex items-center gap-2 px-3 py-2 bg-white/60 backdrop-blur-sm rounded-lg border border-slate-100 w-full">
+                        <svg class="w-4 h-4 text-primary-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+                        </svg>
+                        <span class="text-sm text-slate-700 font-medium" id="type-display">有执照商户 - 对公结算</span>
+                        <button onclick="window.location.href='type-select.html'" class="text-xs text-primary-600 hover:text-primary-700 font-medium px-2 py-1 hover:bg-primary-50 rounded transition-colors flex-shrink-0">
+                            修改
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Circular Progress -->
+                <div class="flex-shrink-0 ml-6 relative">
+                    <!-- Glow Effect -->
+                    <div class="absolute inset-0 bg-primary-200/30 rounded-full blur-xl scale-110" id="progress-glow" style="opacity: 0; transition: opacity 0.6s ease;"></div>
+
+                    <svg class="relative w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
+                        <!-- Background Circle -->
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#E0F2FE" stroke-width="6"/>
+                        <!-- Progress Circle -->
+                        <circle id="progress-circle" cx="50" cy="50" r="40" fill="none" stroke="url(#gradient)" stroke-width="6" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" style="transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#00A86B;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#00C389;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#00D4AA;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+
+                    <!-- Center Icon -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm">
+                            <svg id="progress-icon" class="w-8 h-8 text-primary-200 transition-all duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modules -->
+        <div class="space-y-3">
+            <!-- 基础信息 -->
+            <div class="module-card p-4 cursor-pointer" onclick="goToModule('basic-info')">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="flex items-center">
+                            <h3 class="font-semibold text-slate-900">经营信息</h3>
+                            <span class="px-2 py-0.5 bg-red-50 text-red-600 text-xs rounded-full font-medium ml-2">必填</span>
+                        </div>
+                        <p class="text-sm text-slate-600">商户基础信息、负责人信息</p>
+                    </div>
+                    <span id="status-basic" class="px-3 py-1 bg-slate-100 text-slate-600 text-sm rounded-full mr-2">待填写</span>
+                    <svg class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 店面资料 -->
+            <div class="module-card p-4 cursor-pointer" onclick="goToModule('shop-photos')">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="flex items-center">
+                            <h3 class="font-semibold text-slate-900">店面信息</h3>
+                            <span id="tag-shop" class="px-2 py-0.5 bg-red-50 text-red-600 text-xs rounded-full font-medium ml-2">必填</span>
+                        </div>
+                        <p class="text-sm text-slate-600">门头、收银台、店内场景照片</p>
+                    </div>
+                    <span id="status-shop" class="px-3 py-1 bg-slate-100 text-slate-600 text-sm rounded-full mr-2">待填写</span>
+                    <svg class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 证照信息 -->
+            <div class="module-card p-4 cursor-pointer" onclick="goToModule('license-info')" id="module-license">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="flex items-center">
+                            <h3 class="font-semibold text-slate-900">证照信息</h3>
+                            <span id="tag-license" class="px-2 py-0.5 bg-red-50 text-red-600 text-xs rounded-full font-medium ml-2">必填</span>
+                        </div>
+                        <p class="text-sm text-slate-600">营业执照、法人身份证</p>
+                    </div>
+                    <span id="status-license" class="px-3 py-1 bg-slate-100 text-slate-600 text-sm rounded-full mr-2">待填写</span>
+                    <svg class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 结算信息 -->
+            <div class="module-card p-4 cursor-pointer" onclick="goToModule('settlement')">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="flex items-center">
+                            <h3 class="font-semibold text-slate-900">结算信息</h3>
+                            <span id="tag-settlement" class="px-2 py-0.5 bg-red-50 text-red-600 text-xs rounded-full font-medium ml-2">必填</span>
+                        </div>
+                        <p class="text-sm text-slate-600">结算人、银行卡、开户行信息</p>
+                    </div>
+                    <span id="status-settlement" class="px-3 py-1 bg-slate-100 text-slate-600 text-sm rounded-full mr-2">待填写</span>
+                    <svg class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 非法人授权 (条件显示) -->
+            <div class="module-card p-4 cursor-pointer hidden" id="module-nonlegal" onclick="goToModule('nonlegal-auth')">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="flex items-center">
+                            <h3 class="font-semibold text-slate-900">非法人授权</h3>
+                            <span id="tag-nonlegal" class="px-2 py-0.5 bg-red-50 text-red-600 text-xs rounded-full font-medium ml-2">必填</span>
+                        </div>
+                        <p class="text-sm text-slate-600">非法人授权书</p>
+                    </div>
+                    <span id="status-nonlegal" class="px-3 py-1 bg-slate-100 text-slate-600 text-sm rounded-full mr-2">待填写</span>
+                    <svg class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 补充信息 -->
+            <div class="module-card p-4 cursor-pointer" onclick="goToModule('supplement')">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <div class="flex items-center">
+                            <h3 class="font-semibold text-slate-900">补充信息</h3>
+                            <span class="px-2 py-0.5 bg-blue-50 text-blue-600 text-xs rounded-full font-medium ml-2">选填</span>
+                        </div>
+                        <p class="text-sm text-slate-600">客服电话、备注</p>
+                    </div>
+                    <span id="status-supplement" class="px-3 py-1 bg-slate-100 text-slate-600 text-sm rounded-full mr-2">待填写</span>
+                    <svg class="w-5 h-5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Actions -->
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 shadow-lg">
+            <div class="max-w-md mx-auto flex gap-3">
+                <button onclick="saveDraft()" class="flex-1 h-12 bg-white border-2 border-slate-300 text-slate-700 rounded-lg font-semibold hover:bg-slate-50 transition-colors">
+                    保存草稿
+                </button>
+                <button onclick="submitForm()" id="submit-btn" class="flex-1 h-12 btn-gradient text-white rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                    提交审核
+                </button>
+            </div>
+            <!-- <p class="text-center text-sm text-slate-500 mt-2">提交时将自动校验必填项</p> -->
+        </div>
+    </div>
+
+    <script>
+        // Load merchant info
+        const merchantType = localStorage.getItem('merchant_type');
+        const licenseType = localStorage.getItem('license_type');
+        const settlementType = localStorage.getItem('settlement_type');
+
+        // Display type info
+        const typeTexts = {
+            'licensed-enterprise-public': '企业 - 对公结算',
+            'licensed-enterprise-private': '企业 - 对法人结算',
+            'licensed-enterprise-nonlegal': '企业 - 对非法人结算',
+            'licensed-individual-public': '个体户 - 对公结算',
+            'licensed-individual-private': '个体户 - 对法人结算',
+            'licensed-individual-nonlegal': '个体户 - 对非法人结算',
+            'licensed-government-public': '政府部门 - 对公结算'
+        };
+
+        const typeKey = `${merchantType}-${licenseType}-${settlementType}`;
+        document.getElementById('type-display').textContent = typeTexts[typeKey] || '无营业执照商户';
+
+        // Show nonlegal module if needed
+        if (settlementType === 'nonlegal') {
+            document.getElementById('module-nonlegal').classList.remove('hidden');
+        }
+
+        // Hide license module for unlicensed
+        if (merchantType === 'unlicensed') {
+            document.getElementById('module-license').style.display = 'none';
+            document.getElementById('status-license').textContent = '不需要';
+        }
+
+        // 根据来源调整必填/选填标签
+        const source = localStorage.getItem('merchant_source') || 'institution';
+
+        if (source === 'mgm' || source === 'self') {
+            // MGM/自主进件: 只有基础信息和店面资料必填,其他选填
+
+            // 证照信息改为选填
+            const tagLicense = document.getElementById('tag-license');
+            if (tagLicense) {
+                tagLicense.textContent = '选填';
+                tagLicense.className = 'px-2 py-0.5 bg-blue-50 text-blue-600 text-xs rounded-full font-medium mr-2';
+            }
+
+            // 结算信息改为选填
+            const tagSettlement = document.getElementById('tag-settlement');
+            if (tagSettlement) {
+                tagSettlement.textContent = '选填';
+                tagSettlement.className = 'px-2 py-0.5 bg-blue-50 text-blue-600 text-xs rounded-full font-medium mr-2';
+            }
+
+            // 非法人授权改为选填
+            const tagNonlegal = document.getElementById('tag-nonlegal');
+            if (tagNonlegal) {
+                tagNonlegal.textContent = '选填';
+                tagNonlegal.className = 'px-2 py-0.5 bg-blue-50 text-blue-600 text-xs rounded-full font-medium mr-2';
+            }
+        }
+        // 机构推荐(institution): 默认所有必填(除了补充信息已经是选填),不需要额外处理
+
+
+        // Check completion status
+        function updateModuleStatus() {
+            const formData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+            let completedCount = 0;
+            let totalModules = 0;
+
+            // Calculate total modules based on merchant type
+            // Base modules: Basic (1) + Shop (2) + Settlement (3) + Supplement (4) = 4
+            totalModules = 4;
+
+            // Add License module if licensed
+            if (merchantType !== 'unlicensed') {
+                totalModules++; // +1 = 5
+            }
+
+            // Add Nonlegal module if nonlegal settlement
+            if (settlementType === 'nonlegal') {
+                totalModules++; // +1 = 6
+            }
+
+            // Update total count display
+            document.getElementById('total-count').textContent = totalModules;
+
+            // Basic (always counted)
+            if (formData.merchantName && formData.contactPhone && formData.province && formData.idCardNo) {
+                document.getElementById('status-basic').textContent = '已完成';
+                document.getElementById('status-basic').className = 'px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full';
+                completedCount++;
+            }
+
+            // Shop (always counted)
+            if (formData.doorPhoto && formData.insidePhoto) {
+                document.getElementById('status-shop').textContent = '已完成';
+                document.getElementById('status-shop').className = 'px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full';
+                completedCount++;
+            }
+
+            // License (only count if licensed merchant)
+            if (merchantType === 'unlicensed') {
+                // Don't count for unlicensed
+            } else if (formData.licensePhoto && formData.legalIdCardFront) {
+                document.getElementById('status-license').textContent = '已完成';
+                document.getElementById('status-license').className = 'px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full';
+                completedCount++;
+            }
+
+            // Settlement (always counted)
+            // 有照商户：只需要银行卡号
+            // 无照商户：需要银行卡号 + 结算人信息（照片和基本信息）
+            let settlementComplete = false;
+            if (merchantType === 'unlicensed') {
+                // 无照商户需要检查结算人信息
+                settlementComplete = formData.bankAccount &&
+                                    formData.settlerIdCardFront &&
+                                    formData.settlerIdCardBack &&
+                                    formData.settlerHandheldIdCard &&
+                                    formData.settlerName &&
+                                    formData.settlerPhone &&
+                                    formData.settlerIdCardNo;
+            } else {
+                // 有照商户只需要银行卡号
+                settlementComplete = formData.bankAccount;
+            }
+
+            if (settlementComplete) {
+                document.getElementById('status-settlement').textContent = '已完成';
+                document.getElementById('status-settlement').className = 'px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full';
+                completedCount++;
+            }
+
+            // Nonlegal (only count if nonlegal settlement)
+            if (settlementType === 'nonlegal') {
+                if (formData.authDocument) {
+                    document.getElementById('status-nonlegal').textContent = '已完成';
+                    document.getElementById('status-nonlegal').className = 'px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full';
+                    completedCount++;
+                }
+            }
+
+            // Supplement (always counted) - check if actually filled
+            const hasSupplementData = formData.servicePhone || formData.serviceEmail || formData.remarks;
+            if (hasSupplementData) {
+                document.getElementById('status-supplement').textContent = '已完成';
+                document.getElementById('status-supplement').className = 'px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full';
+                completedCount++;
+            }
+
+            // Update progress displays
+            document.getElementById('completed-count').textContent = completedCount;
+            const progressPercent = Math.round((completedCount / totalModules) * 100);
+            // document.getElementById('progress-percent').textContent = progressPercent + '%';
+
+            // Update circle progress (circumference = 2 * π * r = 2 * 3.14159 * 40 = 251.2)
+            const circleProgress = (completedCount / totalModules) * 251.2;
+            document.getElementById('progress-circle').style.strokeDashoffset = 251.2 - circleProgress;
+
+            // Update progress icon
+            const progressIcon = document.getElementById('progress-icon');
+            const progressGlow = document.getElementById('progress-glow');
+
+            if (completedCount === totalModules) {
+                // All complete - green checkmark with glow
+                progressIcon.className = 'w-8 h-8 text-primary-500 transition-all duration-300';
+                progressIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>';
+                progressGlow.style.opacity = '1';
+            } else if (completedCount > 0) {
+                // In progress - light green
+                progressIcon.className = 'w-8 h-8 text-primary-400 transition-all duration-300';
+                progressIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+                progressGlow.style.opacity = '0.3';
+            } else {
+                // Not started - light green
+                progressIcon.className = 'w-8 h-8 text-primary-200 transition-all duration-300';
+                progressIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+                progressGlow.style.opacity = '0';
+            }
+
+            // 按钮始终可点击，在提交时进行校验
+        }
+
+        updateModuleStatus();
+
+        function goToModule(page) {
+            window.location.href = `${page}.html?source=institution&from=nav`;
+        }
+
+        function saveDraft() {
+            showToast('草稿已保存', 'success');
+        }
+
+        function submitForm() {
+            // 获取来源和表单数据
+            const source = localStorage.getItem('merchant_source') || 'institution';
+            const formData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+            const merchantType = localStorage.getItem('merchant_type');
+            const settlementType = localStorage.getItem('settlement_type');
+
+            // 定义必填模块检查
+            const requiredModules = [];
+            const missingModules = [];
+
+            // 基础信息 - 所有来源都必填
+            if (!formData.merchantName || !formData.contactPhone || !formData.province || !formData.idCardNo) {
+                missingModules.push('经营信息');
+            }
+
+            // 店面资料 - 所有来源都必填
+            if (!formData.doorPhoto || !formData.insidePhoto) {
+                missingModules.push('店面信息');
+            }
+
+            // 机构推荐渠道的额外必填项
+            if (source === 'institution') {
+                // 证照信息 - 有照商户必填
+                if (merchantType !== 'unlicensed') {
+                    if (!formData.licensePhoto || !formData.legalIdCardFront) {
+                        missingModules.push('证照信息');
+                    }
+                }
+
+                // 结算信息 - 必填
+                // 有照商户：只需要银行卡号
+                // 无照商户：需要银行卡号 + 结算人信息
+                let settlementValid = false;
+                if (merchantType === 'unlicensed') {
+                    settlementValid = formData.bankAccount &&
+                                     formData.settlerIdCardFront &&
+                                     formData.settlerIdCardBack &&
+                                     formData.settlerHandheldIdCard &&
+                                     formData.settlerName &&
+                                     formData.settlerPhone &&
+                                     formData.settlerIdCardNo;
+                } else {
+                    settlementValid = formData.bankAccount;
+                }
+
+                if (!settlementValid) {
+                    missingModules.push('结算信息');
+                }
+
+                // 非法人授权 - 非法人结算时必填
+                if (settlementType === 'nonlegal') {
+                    if (!formData.authDocument) {
+                        missingModules.push('非法人授权');
+                    }
+                }
+            }
+
+            // 如果有未完成的必填模块，显示提示并拦截
+            if (missingModules.length > 0) {
+                showToast('还有必填项未完成，请完成后再提交', 'error');
+                return;
+            }
+
+            // 所有必填项已完成，显示确认提交弹窗
+            showModal({
+                title: '确认提交',
+                content: '确认提交？提交后无法修改',
+                confirmText: '确认',
+                cancelText: '取消',
+                showCancel: true,
+                onConfirm: function() {
+                    window.location.href = `success.html?source=${source}`;
+                }
+            });
+        }
+
+        // 初始化导航栏
+        window.addEventListener('DOMContentLoaded', function() {
+            initPage('商户进件填写', { showBack: true });
+        });
+    </script>
+    <script src="common.js"></script>
+</body>
+</html>

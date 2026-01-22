@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>提交成功 - 邮付管家</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#F0FDF4', 500: '#00A86B', 600: '#008856', 700: '#006641' }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="common.css">
+
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 50%, #E6F7F0 100%);
+        }
+
+        .success-icon {
+            animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .checkmark {
+            animation: drawCheck 0.5s ease-in-out 0.3s forwards;
+            stroke-dasharray: 24;
+            stroke-dashoffset: 24;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes drawCheck {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .fade-in-up:nth-child(1) { animation-delay: 0.2s; }
+        .fade-in-up:nth-child(2) { animation-delay: 0.4s; }
+        .fade-in-up:nth-child(3) { animation-delay: 0.6s; }
+        .fade-in-up:nth-child(4) { animation-delay: 0.8s; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body class="page-wrapper min-h-screen">
+    <div id="success-container" class="max-w-md mx-auto p-4 min-h-screen flex flex-col justify-center">
+        <!-- Success Icon - 共用，始终居中 -->
+        <div class="text-center mb-8">
+            <div class="success-icon mx-auto w-24 h-24 bg-primary-500 rounded-full flex items-center justify-center mb-6 shadow-lg">
+                <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path class="checkmark" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 12l4 4 8-8"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-slate-900 mb-2">提交成功！</h1>
+            <p class="text-slate-600" id="success-desc">您的进件申请已提交，请耐心等待审核</p>
+        </div>
+
+        <!-- Application Info -->
+        <div id="info-section" class="space-y-4 mb-8 fade-in-up">
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <h3 class="font-semibold text-slate-900 mb-1">审核时间</h3>
+                        <p class="text-sm text-slate-600">预计 1-3 个工作日完成审核</p>
+                        <p class="text-xs text-slate-500 mt-1">工作时间：周一至周五 9:00-18:00</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0 w-10 h-10 bg-primary-50 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                    </div>
+                    <div class="ml-4 flex-1">
+                        <h3 class="font-semibold text-slate-900 mb-1">通知方式</h3>
+                        <p class="text-sm text-slate-600">审核结果将通过短信通知</p>
+                        <p class="text-xs text-slate-500 mt-1" id="notify-phone">发送至：138****5678</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="space-y-3">
+            <button onclick="goHome()" class="w-full h-12 bg-white border-2 border-slate-300 text-slate-700 rounded-lg font-semibold hover:bg-slate-50 transition-colors">
+                返回首页
+            </button>
+        </div>
+
+        <!-- Contact Support -->
+        <div class="mt-8 text-center">
+            <p class="text-sm text-slate-600 mb-2">遇到问题？</p>
+            <a href="tel:4008001234" class="text-primary-500 hover:text-primary-600 font-medium">
+                联系客服：400-800-1234
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Get source from URL or localStorage
+        const urlParams = new URLSearchParams(window.location.search);
+        const source = urlParams.get('source') || localStorage.getItem('merchant_source') || 'institution';
+
+        // 根据来源调整显示
+        const container = document.getElementById('success-container');
+        const infoSection = document.getElementById('info-section');
+        const successDesc = document.getElementById('success-desc');
+
+        if (source === 'institution') {
+            // 机构推荐：显示所有信息
+            successDesc.textContent = '您的进件申请已提交，请耐心等待审核';
+            infoSection.style.display = 'block';
+        } else {
+            // MGM/自主进件：隐藏审核时间和通知方式，修改描述，调整布局
+            successDesc.textContent = '您的进件申请已提交，客户经理将在1-2个工作日内联系您';
+            infoSection.style.display = 'none';
+            // 调整容器样式，让内容更靠上且紧凑
+            container.style.paddingTop = '15vh';
+            container.style.justifyContent = 'flex-start';
+        }
+
+        // Generate application number
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const random = Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
+        const applicationNo = `MER${year}${month}${day}${random}`;
+
+        // Load phone number from saved data
+        const savedData = JSON.parse(localStorage.getItem('merchant_form_data') || '{}');
+        if (savedData.contactPhone) {
+            const phone = savedData.contactPhone;
+            const masked = phone.slice(0, 3) + '****' + phone.slice(-4);
+            const notifyPhoneElement = document.getElementById('notify-phone');
+            if (notifyPhoneElement) {
+                notifyPhoneElement.textContent = `发送至：${masked}`;
+            }
+        }
+
+        // Save application number
+        savedData.applicationNo = applicationNo;
+        savedData.submitTime = now.toISOString();
+        savedData.status = 'pending';
+        localStorage.setItem('merchant_form_data', JSON.stringify(savedData));
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('申请编号已复制');
+            } catch (err) {
+                showToast('复制失败，请手动复制');
+            }
+
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-20 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            toast.style.animation = 'fadeInUp 0.3s ease';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'fadeInUp 0.3s ease reverse';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 2000);
+        }
+
+        function goHome() {
+            // Clear form data
+            showModal({
+                title: '确认',
+                content: '返回首页将清除当前表单数据，是否继续？',
+                confirmText: '确定',
+                cancelText: '取消',
+                showCancel: true,
+                onConfirm: function() {
+                    localStorage.removeItem('merchant_form_data');
+                    localStorage.removeItem('merchant_type');
+                    localStorage.removeItem('license_type');
+                    localStorage.removeItem('settlement_type');
+                    localStorage.removeItem('merchant_source');
+
+                    // Redirect to home (in this prototype, go back to policy page)
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+
+        // Auto-redirect after 30 seconds
+        let countdown = 30;
+        const autoRedirect = setInterval(() => {
+            countdown--;
+            if (countdown === 0) {
+                clearInterval(autoRedirect);
+                // Auto redirect disabled for prototype
+                // window.location.href = 'policy.html';
+            }
+        }, 1000);
+
+        // 初始化导航栏
+        window.addEventListener('DOMContentLoaded', function() {
+            initPage('提交成功', { showBack: false });
+        });
+    </script>
+    <script src="common.js"></script>
+</body>
+</html>
